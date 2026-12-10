@@ -260,7 +260,6 @@ def upgrade() -> None:
     op.create_index("ix_model_registry_enabled", "model_registry", ["enabled"])
 
     # Seed default catalog
-    import json
     table = sa.table(
         "model_registry",
         sa.column("id", sa.String),
@@ -269,12 +268,12 @@ def upgrade() -> None:
         sa.column("display_name", sa.String),
         sa.column("input_cost_per_1k", sa.Float),
         sa.column("output_cost_per_1k", sa.Float),
-        sa.column("capabilities", sa.String),  # JSONB serialized as string for op.bulk_insert
+        sa.column("capabilities", JSONB),
         sa.column("context_window", sa.Integer),
         sa.column("baseline_latency_ms", sa.Float),
         sa.column("enabled", sa.Boolean),
-        sa.column("added_at", sa.DateTime),
-        sa.column("updated_at", sa.DateTime),
+        sa.column("added_at", sa.DateTime(timezone=True)),
+        sa.column("updated_at", sa.DateTime(timezone=True)),
     )
 
     rows = []
@@ -287,7 +286,7 @@ def upgrade() -> None:
                 "display_name": m["display_name"],
                 "input_cost_per_1k": m["input_cost_per_1k"],
                 "output_cost_per_1k": m["output_cost_per_1k"],
-                "capabilities": json.dumps(m["capabilities"]),
+                "capabilities": m["capabilities"],
                 "context_window": m["context_window"],
                 "baseline_latency_ms": m["baseline_latency_ms"],
                 "enabled": m["enabled"],

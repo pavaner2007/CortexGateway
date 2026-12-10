@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import AdminLayout from '../components/layout/AdminLayout'
 import Badge from '../components/common/Badge'
 import LatencyChart from '../components/charts/LatencyChart'
@@ -8,7 +9,7 @@ import { useProviders, useLatency, useErrors } from '../hooks/useAnalytics'
 import { dateRangeToParams } from '../types/analytics'
 
 export default function Providers() {
-  const params = dateRangeToParams('24h')
+  const params = useMemo(() => dateRangeToParams('24h'), [])
   const providersQuery = useProviders(60_000)
   const latencyQuery = useLatency(params)
   const errorsQuery = useErrors(params)

@@ -134,9 +134,9 @@ export interface ProviderListResponse {
 
 export type DateRange = '24h' | '7d' | '30d' | 'month'
 
-export function dateRangeToParams(range: DateRange): { from: string; to: string } {
+export function dateRangeToParams(range: DateRange): { from: string; to?: string } {
   const now = new Date()
-  const to = now.toISOString()
+  now.setSeconds(0, 0)
   const from = new Date(now)
   if (range === '24h') from.setHours(from.getHours() - 24)
   else if (range === '7d') from.setDate(from.getDate() - 7)
@@ -146,7 +146,7 @@ export function dateRangeToParams(range: DateRange): { from: string; to: string 
     from.setDate(1)
     from.setHours(0, 0, 0, 0)
   }
-  return { from: from.toISOString(), to }
+  return { from: from.toISOString() }
 }
 
 export function dateRangeToBucket(range: DateRange): 'hour' | 'day' | 'week' {

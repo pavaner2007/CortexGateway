@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import AdminLayout from '../components/layout/AdminLayout'
 import TimeseriesChart from '../components/charts/TimeseriesChart'
 import CostChart from '../components/charts/CostChart'
@@ -23,7 +23,7 @@ export default function Analytics() {
   const [range, setRange] = useState<DateRange>('7d')
   const [costGroup, setCostGroup] = useState<CostGroup>('provider')
 
-  const params = dateRangeToParams(range)
+  const params = useMemo(() => dateRangeToParams(range), [range])
   const bucket = dateRangeToBucket(range)
 
   const tsQuery = useTimeseries({ ...params, bucket }, 60_000)

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import AdminLayout from '../components/layout/AdminLayout'
 import KpiCard from '../components/cards/KpiCard'
 import TimeseriesChart from '../components/charts/TimeseriesChart'
@@ -18,7 +18,7 @@ const RANGES: { label: string; value: DateRange }[] = [
 export default function Dashboard() {
   const [range, setRange] = useState<DateRange>('24h')
   const { session } = useAuth()
-  const params = dateRangeToParams(range)
+  const params = useMemo(() => dateRangeToParams(range), [range])
   const bucket = dateRangeToBucket(range)
 
   const tsQuery = useTimeseries({ ...params, bucket }, 60_000)
