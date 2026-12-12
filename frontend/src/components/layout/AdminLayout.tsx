@@ -1,69 +1,27 @@
-import type { ReactNode } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { useState, type ReactNode } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { ChevronLeft, ChevronRight, LogOut } from 'lucide-react'
+import { toast } from 'sonner'
 import { useAuth } from '../../auth/AuthContext'
+import { cn } from '../../lib/cn'
+import Drawer from '../ui/Drawer'
+import Tooltip from '../ui/Tooltip'
+import BrandMark from './BrandMark'
+import CommandPalette from './CommandPalette'
+import PageTransition from './PageTransition'
+import TopBar from './TopBar'
+import { ADMIN_NAV_ITEMS } from './navItems'
 
-interface NavItem {
-  label: string
-  to: string
-  icon: ReactNode
+const SIDEBAR_STORAGE_KEY = 'cxg_sidebar_collapsed'
+
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true'
+  } catch {
+    return false
+  }
 }
-
-const navItems: NavItem[] = [
-  {
-    label: 'Dashboard',
-    to: '/dashboard',
-    icon: (
-      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-      </svg>
-    ),
-  },
-  {
-    label: 'Providers',
-    to: '/providers',
-    icon: (
-      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M12 5l7 7-7 7" />
-      </svg>
-    ),
-  },
-  {
-    label: 'Teams',
-    to: '/teams',
-    icon: (
-      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-      </svg>
-    ),
-  },
-  {
-    label: 'Budgets',
-    to: '/budgets',
-    icon: (
-      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    ),
-  },
-  {
-    label: 'Analytics',
-    to: '/analytics',
-    icon: (
-      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-      </svg>
-    ),
-  },
-  {
-    label: 'Logs',
-    to: '/logs',
-    icon: (
-      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-      </svg>
-    ),
-  },
-]
 
 interface Props {
   title: string
@@ -75,90 +33,231 @@ interface Props {
 export default function AdminLayout({ title, subtitle, children, action }: Props) {
   const { session, logout } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [collapsed, setCollapsed] = useState<boolean>(readCollapsed)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+
+  function toggleCollapsed() {
+    setCollapsed(prev => {
+      const next = !prev
+      try {
+        localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next))
+      } catch {
+        // Ignore storage errors
+      }
+      return next
+    })
+  }
 
   function handleLogout() {
     logout()
+    toast.success('Signed out')
     navigate('/login', { replace: true })
   }
 
-  return (
-    <div className="flex h-screen overflow-hidden">
-      {/* ── Sidebar ─────────────────────────────────────────────────────────── */}
-      <aside className="w-60 flex-shrink-0 flex flex-col border-r border-white/5 bg-surface-900/80 backdrop-blur-xl">
-        {/* Logo */}
-        <div className="flex items-center gap-3 px-5 py-5 border-b border-white/5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center shadow-lg glow-brand flex-shrink-0">
-            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18" />
-            </svg>
-          </div>
-          <div className="min-w-0">
-            <span className="text-sm font-bold text-slate-100 block leading-tight">Cortex</span>
-            <span className="text-[10px] text-brand-400 font-semibold tracking-widest uppercase">Gateway</span>
-          </div>
-        </div>
-
-        {/* Nav */}
-        <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto" aria-label="Main navigation">
-          <p className="px-3 pt-1 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-600">
+  function renderNavList(isCollapsed: boolean, onItemClick?: () => void) {
+    return (
+      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Main navigation">
+        {!isCollapsed && (
+          <p className="px-3 pt-1 pb-2 text-[10px] font-semibold uppercase tracking-widest text-fg-muted">
             Admin
           </p>
-          {navItems.map(item => (
+        )}
+        {ADMIN_NAV_ITEMS.map(item => {
+          const Icon = item.icon
+          const isActive =
+            location.pathname === item.to ||
+            (item.to === '/teams' && location.pathname.startsWith('/teams/'))
+
+          const linkEl = (
             <NavLink
               key={item.to}
               to={item.to}
-              className={({ isActive }) =>
-                `nav-item ${isActive ? 'nav-item--active' : ''}`
-              }
+              onClick={onItemClick}
+              aria-label={isCollapsed ? item.label : undefined}
+              className={cn(
+                'relative flex items-center gap-3 rounded-xl text-sm font-medium transition-colors duration-150',
+                isCollapsed ? 'justify-center px-2 py-2.5' : 'px-3.5 py-2.5',
+                isActive
+                  ? 'text-fg'
+                  : 'text-fg-secondary hover:text-fg hover:bg-[var(--bg-glass-hover)]',
+              )}
             >
-              {item.icon}
-              {item.label}
+              {isActive && (
+                <motion.span
+                  layoutId={onItemClick ? undefined : 'sidebar-active-pill'}
+                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-brand-500/15 border border-brand-500/35"
+                  aria-hidden="true"
+                />
+              )}
+              <Icon
+                className={cn(
+                  'w-4 h-4 relative z-10 flex-shrink-0',
+                  isActive ? 'text-brand-400' : 'text-fg-muted',
+                )}
+                aria-hidden="true"
+              />
+              {!isCollapsed && <span className="relative z-10 truncate">{item.label}</span>}
             </NavLink>
-          ))}
-        </nav>
+          )
 
-        {/* User footer */}
-        <div className="px-4 py-4 border-t border-white/5">
-          <div className="flex items-center gap-2 mb-3">
-            <div className="w-7 h-7 rounded-full bg-brand-500/20 flex items-center justify-center flex-shrink-0">
-              <svg className="w-3.5 h-3.5 text-brand-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-300 truncate">{session?.role ?? 'admin'}</p>
-              <p className="text-[10px] text-slate-600 truncate">{session?.organization_id?.slice(0, 8)}…</p>
-            </div>
+          if (isCollapsed) {
+            return (
+              <Tooltip key={item.to} content={item.label} side="right">
+                {linkEl}
+              </Tooltip>
+            )
+          }
+
+          return linkEl
+        })}
+      </nav>
+    )
+  }
+
+  return (
+    <div className="relative flex h-screen overflow-hidden bg-canvas text-fg">
+      {/* Subtle ambient grid & gradient glows */}
+      <div className="pointer-events-none fixed inset-0 bg-grid-surface opacity-70" aria-hidden="true" />
+      <div
+        className="pointer-events-none fixed -top-48 left-1/4 w-[36rem] h-[36rem] rounded-full blur-3xl opacity-70"
+        style={{ background: 'radial-gradient(circle, var(--glow-indigo), transparent 70%)' }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none fixed -bottom-48 right-1/5 w-[32rem] h-[32rem] rounded-full blur-3xl opacity-70"
+        style={{ background: 'radial-gradient(circle, var(--glow-cyan), transparent 70%)' }}
+        aria-hidden="true"
+      />
+
+      {/* ── Desktop Sidebar ─────────────────────────────────────────────────── */}
+      <aside
+        className={cn(
+          'hidden lg:flex relative z-10 flex-shrink-0 flex-col border-r border-[var(--border-subtle)] glass-panel transition-[width] duration-200',
+          collapsed ? 'w-[76px]' : 'w-64',
+        )}
+      >
+        <div
+          className={cn(
+            'flex items-center border-b border-[var(--border-subtle)] h-16 px-4',
+            collapsed ? 'justify-center' : 'justify-between',
+          )}
+        >
+          <BrandMark collapsed={collapsed} />
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              aria-label="Collapse sidebar"
+              className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-[var(--bg-glass-hover)] transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {collapsed && (
+          <div className="flex justify-center pt-3">
+            <Tooltip content="Expand sidebar" side="right">
+              <button
+                type="button"
+                onClick={toggleCollapsed}
+                aria-label="Expand sidebar"
+                className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-[var(--bg-glass-hover)] transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </Tooltip>
           </div>
-          <button
-            id="logout-button"
-            onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-3 py-2 text-xs text-slate-500 hover:text-rose-400 hover:bg-rose-500/5 rounded-lg transition-colors"
-          >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-            Sign out
-          </button>
+        )}
+
+        {renderNavList(collapsed)}
+
+        {/* Sidebar footer */}
+        <div className="p-3 border-t border-[var(--border-subtle)]">
+          {!collapsed && (
+            <div className="px-2 py-2 mb-2 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-subtle)]">
+              <p className="text-xs font-medium text-fg truncate capitalize">
+                {session?.role ?? 'admin'}
+              </p>
+              <p className="text-[11px] font-mono text-fg-muted truncate">
+                {session?.organization_id ? `${session.organization_id.slice(0, 12)}…` : '—'}
+              </p>
+            </div>
+          )}
+
+          {collapsed ? (
+            <Tooltip content="Sign out" side="right">
+              <button
+                id="logout-button"
+                type="button"
+                onClick={handleLogout}
+                aria-label="Sign out"
+                className="w-full flex items-center justify-center p-2.5 text-fg-muted hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition-colors"
+              >
+                <LogOut className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </Tooltip>
+          ) : (
+            <button
+              id="logout-button"
+              type="button"
+              onClick={handleLogout}
+              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-fg-secondary hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Sign out</span>
+            </button>
+          )}
         </div>
       </aside>
 
-      {/* ── Main ──────────────────────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top bar */}
-        <header className="flex-shrink-0 flex items-center justify-between px-8 py-4 border-b border-white/5 bg-surface-950/80 backdrop-blur-xl">
-          <div>
-            <h1 className="text-base font-semibold text-slate-100">{title}</h1>
-            {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
+      {/* ── Mobile Navigation Drawer ────────────────────────────────────────── */}
+      <Drawer
+        open={mobileOpen}
+        onOpenChange={setMobileOpen}
+        title="Cortex Gateway"
+        subtitle={session?.organization_id ? `Org ${session.organization_id.slice(0, 8)}…` : undefined}
+        side="left"
+        widthClass="max-w-xs"
+      >
+        <div className="flex flex-col h-full -m-5">
+          {renderNavList(false, () => setMobileOpen(false))}
+          <div className="p-4 border-t border-[var(--border-subtle)]">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false)
+                handleLogout()
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-400 hover:bg-rose-500/10 rounded-xl transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Sign out</span>
+            </button>
           </div>
-          {action && <div>{action}</div>}
-        </header>
+        </div>
+      </Drawer>
 
-        {/* Content */}
-        <main className="flex-1 overflow-y-auto p-8 animate-fade-in">
-          {children}
+      {/* ── Main Content ────────────────────────────────────────────────────── */}
+      <div className="relative z-10 flex-1 flex flex-col overflow-hidden">
+        <TopBar
+          title={title}
+          subtitle={subtitle}
+          action={action}
+          onOpenMobileNav={() => setMobileOpen(true)}
+          onOpenCommandPalette={() => setPaletteOpen(true)}
+        />
+
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+          {action && <div className="sm:hidden mb-4">{action}</div>}
+          <PageTransition>{children}</PageTransition>
         </main>
       </div>
+
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </div>
   )
 }

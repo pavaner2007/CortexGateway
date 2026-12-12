@@ -1,6 +1,10 @@
 import { BrowserRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MotionConfig } from 'framer-motion'
+import { Toaster } from 'sonner'
 import { AuthProvider } from './auth/AuthContext'
+import { ThemeProvider, useTheme } from './theme/ThemeContext'
+import { TooltipProvider } from './components/ui/Tooltip'
 import AppRouter from './router'
 
 const queryClient = new QueryClient({
@@ -17,14 +21,34 @@ const queryClient = new QueryClient({
   },
 })
 
+function AppShell() {
+  const { theme } = useTheme()
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <TooltipProvider>
+        <BrowserRouter>
+          <AuthProvider>
+            <AppRouter />
+            <Toaster
+              theme={theme}
+              position="bottom-right"
+              richColors
+              closeButton
+            />
+          </AuthProvider>
+        </BrowserRouter>
+      </TooltipProvider>
+    </MotionConfig>
+  )
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AuthProvider>
-          <AppRouter />
-        </AuthProvider>
-      </BrowserRouter>
+      <ThemeProvider>
+        <AppShell />
+      </ThemeProvider>
     </QueryClientProvider>
   )
 }

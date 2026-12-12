@@ -13,7 +13,6 @@ import type {
   ProviderListResponse,
 } from '../types/analytics'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function qs(params: object): string {
   const p = new URLSearchParams()
   for (const [k, v] of Object.entries(params as Record<string, unknown>)) {

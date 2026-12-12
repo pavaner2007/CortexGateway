@@ -1,96 +1,109 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import ProtectedRoute from '../auth/ProtectedRoute'
-import Login from '../pages/Login'
-import Dashboard from '../pages/Dashboard'
-import Providers from '../pages/Providers'
-import Teams from '../pages/Teams'
-import TeamDetail from '../pages/TeamDetail'
-import Budgets from '../pages/Budgets'
-import Analytics from '../pages/Analytics'
-import Logs from '../pages/Logs'
 import ErrorBoundary from '../components/common/ErrorBoundary'
+import Spinner from '../components/common/Spinner'
+
+const Login = lazy(() => import('../pages/Login'))
+const Dashboard = lazy(() => import('../pages/Dashboard'))
+const Providers = lazy(() => import('../pages/Providers'))
+const Teams = lazy(() => import('../pages/Teams'))
+const TeamDetail = lazy(() => import('../pages/TeamDetail'))
+const Budgets = lazy(() => import('../pages/Budgets'))
+const Analytics = lazy(() => import('../pages/Analytics'))
+const Logs = lazy(() => import('../pages/Logs'))
+
+function RouteFallback() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-canvas text-fg">
+      <Spinner size="lg" />
+    </div>
+  )
+}
 
 export default function AppRouter() {
   return (
-    <Routes>
-      {/* Public */}
-      <Route path="/login" element={<Login />} />
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        {/* Public */}
+        <Route path="/login" element={<Login />} />
 
-      {/* Protected admin routes */}
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute>
-            <ErrorBoundary>
-              <Dashboard />
-            </ErrorBoundary>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/providers"
-        element={
-          <ProtectedRoute>
-            <ErrorBoundary>
-              <Providers />
-            </ErrorBoundary>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/teams"
-        element={
-          <ProtectedRoute>
-            <ErrorBoundary>
-              <Teams />
-            </ErrorBoundary>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/teams/:teamId"
-        element={
-          <ProtectedRoute>
-            <ErrorBoundary>
-              <TeamDetail />
-            </ErrorBoundary>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/budgets"
-        element={
-          <ProtectedRoute>
-            <ErrorBoundary>
-              <Budgets />
-            </ErrorBoundary>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/analytics"
-        element={
-          <ProtectedRoute>
-            <ErrorBoundary>
-              <Analytics />
-            </ErrorBoundary>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/logs"
-        element={
-          <ProtectedRoute>
-            <ErrorBoundary>
-              <Logs />
-            </ErrorBoundary>
-          </ProtectedRoute>
-        }
-      />
+        {/* Protected admin routes */}
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <ErrorBoundary>
+                <Dashboard />
+              </ErrorBoundary>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/providers"
+          element={
+            <ProtectedRoute>
+              <ErrorBoundary>
+                <Providers />
+              </ErrorBoundary>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/teams"
+          element={
+            <ProtectedRoute>
+              <ErrorBoundary>
+                <Teams />
+              </ErrorBoundary>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/teams/:teamId"
+          element={
+            <ProtectedRoute>
+              <ErrorBoundary>
+                <TeamDetail />
+              </ErrorBoundary>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/budgets"
+          element={
+            <ProtectedRoute>
+              <ErrorBoundary>
+                <Budgets />
+              </ErrorBoundary>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/analytics"
+          element={
+            <ProtectedRoute>
+              <ErrorBoundary>
+                <Analytics />
+              </ErrorBoundary>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/logs"
+          element={
+            <ProtectedRoute>
+              <ErrorBoundary>
+                <Logs />
+              </ErrorBoundary>
+            </ProtectedRoute>
+          }
+        />
 
-      {/* Redirects */}
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
-    </Routes>
+        {/* Redirects */}
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      </Routes>
+    </Suspense>
   )
 }

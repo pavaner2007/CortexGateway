@@ -1,3 +1,6 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import Button from '../ui/Button'
+
 interface PaginationProps {
   page: number
   pageSize: number
@@ -11,30 +14,34 @@ export default function Pagination({ page, pageSize, total, onPageChange }: Pagi
   const end = Math.min(page * pageSize, total)
 
   return (
-    <div className="flex items-center justify-between px-4 py-3 border-t border-white/5">
-      <p className="text-xs text-slate-500">
+    <div className="flex items-center justify-between px-4 py-3 border-t border-[var(--border-subtle)]">
+      <p className="text-xs text-fg-muted font-mono tabular-nums">
         {total === 0 ? 'No results' : `${start}–${end} of ${total}`}
       </p>
-      <div className="flex items-center gap-1">
-        <button
+      <div className="flex items-center gap-1.5">
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
           aria-label="Previous page"
-          className="px-2 py-1.5 text-xs text-slate-400 hover:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          leftIcon={<ChevronLeft className="w-3.5 h-3.5" />}
         >
-          ← Prev
-        </button>
-        <span className="text-xs text-slate-500 px-2">
+          Prev
+        </Button>
+        <span className="text-xs text-fg-secondary px-2 font-mono tabular-nums">
           {page} / {totalPages}
         </span>
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
           aria-label="Next page"
-          className="px-2 py-1.5 text-xs text-slate-400 hover:text-slate-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          rightIcon={<ChevronRight className="w-3.5 h-3.5" />}
         >
-          Next →
-        </button>
+          Next
+        </Button>
       </div>
     </div>
   )

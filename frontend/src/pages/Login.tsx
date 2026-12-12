@@ -1,12 +1,18 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate, Navigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
+import { KeyRound, Moon, Sun } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
+import { useTheme } from '../theme/ThemeContext'
 import { validateApiKey } from '../api/auth'
 import { ApiRequestError } from '../api/client'
-import Spinner from '../components/common/Spinner'
+import BrandMark from '../components/layout/BrandMark'
+import Button from '../components/ui/Button'
+import Card from '../components/ui/Card'
+import Input from '../components/ui/Input'
 
 export default function Login() {
   const { isAuthenticated, login } = useAuth()
+  const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
   const [apiKey, setApiKey] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -58,65 +64,80 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface-950 px-4">
-      {/* Gradient background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-brand-900/30 blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-purple-900/20 blur-3xl" />
-      </div>
+    <div className="relative min-h-screen flex items-center justify-center bg-canvas text-fg px-4 overflow-hidden">
+      <div className="pointer-events-none fixed inset-0 bg-grid-surface opacity-70" aria-hidden="true" />
+      <div
+        className="pointer-events-none fixed -top-40 -right-40 w-96 h-96 rounded-full blur-3xl"
+        style={{ background: 'radial-gradient(circle, var(--glow-indigo), transparent 70%)' }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none fixed -bottom-40 -left-40 w-96 h-96 rounded-full blur-3xl"
+        style={{ background: 'radial-gradient(circle, var(--glow-cyan), transparent 70%)' }}
+        aria-hidden="true"
+      />
 
-      <div className="relative z-10 w-full max-w-sm">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-500 to-purple-600 shadow-xl glow-brand mb-4">
-            <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18" />
-            </svg>
-          </div>
-          <h1 className="text-2xl font-bold text-slate-100">Cortex Gateway</h1>
-          <p className="text-sm text-slate-500 mt-1">Admin Dashboard</p>
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+        className="fixed top-4 right-4 z-20 h-9 w-9 inline-flex items-center justify-center rounded-xl bg-[var(--bg-glass)] hover:bg-[var(--bg-glass-hover)] border border-[var(--border-subtle)] transition-colors"
+      >
+        {theme === 'dark' ? (
+          <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
+        ) : (
+          <Moon className="w-4 h-4 text-brand-500" aria-hidden="true" />
+        )}
+      </button>
+
+      <div className="relative z-10 w-full max-w-sm animate-slide-up">
+        <div className="flex flex-col items-center text-center mb-8">
+          <BrandMark className="mb-3" />
+          <h1 className="text-2xl font-bold text-fg tracking-tight">Cortex Gateway</h1>
+          <p className="text-sm text-fg-muted mt-1">Admin Dashboard</p>
         </div>
 
-        {/* Card */}
-        <div className="glass-card p-6 shadow-2xl">
-          <h2 className="text-base font-semibold text-slate-200 mb-5">Sign in</h2>
+        <Card padding="lg" glow>
+          <h2 className="text-base font-semibold text-fg mb-5">Sign in with Admin Key</h2>
 
-          <form onSubmit={handleSubmit} noValidate>
-            <div className="mb-4">
-              <label htmlFor="api-key-input" className="block text-xs font-medium text-slate-400 mb-1.5">
-                Admin API Key
-              </label>
-              <input
-                id="api-key-input"
-                type="password"
-                autoComplete="current-password"
-                placeholder="cxg_…"
-                value={apiKey}
-                onChange={e => setApiKey(e.target.value)}
-                disabled={loading}
-                className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-200 placeholder-slate-600 text-sm focus:outline-none focus:border-brand-500/60 focus:ring-1 focus:ring-brand-500/30 transition-colors"
-              />
-            </div>
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            <Input
+              id="api-key-input"
+              type="password"
+              label="Admin API Key"
+              autoComplete="current-password"
+              placeholder="cxg_…"
+              mono
+              leftIcon={<KeyRound className="w-4 h-4" aria-hidden="true" />}
+              value={apiKey}
+              onChange={e => setApiKey(e.target.value)}
+              disabled={loading}
+            />
 
             {error && (
-              <div role="alert" className="mb-4 px-3 py-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs">
+              <div
+                role="alert"
+                className="px-3 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-400 text-xs"
+              >
                 {error}
               </div>
             )}
 
-            <button
+            <Button
               id="signin-button"
               type="submit"
-              disabled={loading || !apiKey.trim()}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors"
+              variant="primary"
+              size="lg"
+              loading={loading}
+              disabled={!apiKey.trim()}
+              className="w-full"
             >
-              {loading ? <Spinner size="sm" /> : null}
               {loading ? 'Signing in…' : 'Sign in'}
-            </button>
+            </Button>
           </form>
-        </div>
+        </Card>
 
-        <p className="text-center text-xs text-slate-700 mt-4">
+        <p className="text-center text-xs text-fg-muted mt-4">
           Internal admin dashboard — authorized personnel only
         </p>
       </div>
