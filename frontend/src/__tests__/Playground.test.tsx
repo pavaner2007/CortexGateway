@@ -82,7 +82,10 @@ function renderPlayground(ui: ReactNode) {
       <ThemeProvider>
         <MotionConfig reducedMotion="always">
           <TooltipProvider>
-            <MemoryRouter initialEntries={['/playground']}>
+            <MemoryRouter
+              initialEntries={['/playground']}
+              future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+            >
               <AuthProvider>{ui}</AuthProvider>
             </MemoryRouter>
           </TooltipProvider>

@@ -15,6 +15,7 @@ import Teams from '../pages/Teams'
 import Budgets from '../pages/Budgets'
 import Analytics from '../pages/Analytics'
 import Logs from '../pages/Logs'
+import { getRequests } from '../api/analytics'
 
 vi.mock('../api/health', () => ({
   fetchHealth: vi.fn().mockResolvedValue({
@@ -233,7 +234,7 @@ function renderPage(ui: ReactNode) {
       <ThemeProvider>
         <MotionConfig reducedMotion="always">
           <TooltipProvider>
-            <MemoryRouter>
+            <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
               <AuthProvider>{ui}</AuthProvider>
             </MemoryRouter>
           </TooltipProvider>
@@ -264,12 +265,102 @@ describe('Stage 3 Admin Pages', () => {
   })
 
   it('Providers displays circuit breaker badges and latency metrics', async () => {
+    vi.mocked(getRequests).mockResolvedValueOnce({
+      data: [
+        {
+          request_id: 'req-001',
+          team_id: 'team-1',
+          organization_id: 'org-1',
+          provider: 'groq',
+          model: 'llama-3.3-70b-versatile',
+          routing_mode: 'auto',
+          status: 'success',
+          http_status_code: 200,
+          latency_ms: 145,
+          prompt_tokens: 20,
+          completion_tokens: 30,
+          total_tokens: 50,
+          estimated_cost: 0.0001,
+          actual_cost: 0.00009,
+          retry_count: 1,
+          failover_triggered: false,
+          failover_from_provider: null,
+          failover_to_provider: null,
+          circuit_breaker_state: 'CLOSED',
+          budget_policy_applied: null,
+          budget_action: null,
+          error_code: null,
+          trace_id: 'trace-xyz',
+          cache_hit: false,
+          experiment_id: null,
+          experiment_arm: null,
+          guardrail_action: null,
+          created_at: '2026-12-10T10:15:00Z',
+        },
+        {
+          request_id: 'req-002',
+          team_id: 'team-1',
+          organization_id: 'org-1',
+          provider: 'gemini',
+          model: 'gemini-2.5-flash',
+          routing_mode: 'auto',
+          status: 'error',
+          http_status_code: 503,
+          latency_ms: 50,
+          prompt_tokens: 10,
+          completion_tokens: 0,
+          total_tokens: 10,
+          estimated_cost: 0,
+          actual_cost: 0,
+          retry_count: 0,
+          failover_triggered: false,
+          failover_from_provider: null,
+          failover_to_provider: null,
+          circuit_breaker_state: 'OPEN',
+          budget_policy_applied: null,
+          budget_action: null,
+          error_code: 'CIRCUIT_OPEN',
+          trace_id: 'trace-open',
+          cache_hit: false,
+          experiment_id: null,
+          experiment_arm: null,
+          guardrail_action: null,
+          created_at: '2026-12-10T10:14:00Z',
+        },
+      ],
+      pagination: { page: 1, page_size: 50, total: 2 },
+    })
+
     renderPage(<Providers />)
 
     expect(await screen.findByText('ollama')).toBeInTheDocument()
-    expect(screen.getAllByText('CLOSED').length).toBeGreaterThan(0)
+    expect(screen.getByText('CLOSED')).toBeInTheDocument()
     expect(screen.getByText('OPEN')).toBeInTheDocument()
+    expect(screen.getByText('Unknown')).toBeInTheDocument()
+    expect(screen.getAllByText('Enabled').length).toBeGreaterThan(0)
+    expect(screen.getByText('Disabled')).toBeInTheDocument()
     expect(screen.getByText('Latency Comparison (last 24h)')).toBeInTheDocument()
+  })
+
+  it('Providers shows Unknown circuit state with explanatory tooltip when no recent logs exist', async () => {
+    const user = userEvent.setup()
+    vi.mocked(getRequests).mockResolvedValueOnce({
+      data: [],
+      pagination: { page: 1, page_size: 50, total: 0 },
+    })
+
+    renderPage(<Providers />)
+
+    expect(await screen.findByText('ollama')).toBeInTheDocument()
+    expect(screen.getAllByText('Unknown')).toHaveLength(3)
+    expect(screen.queryByText('CLOSED')).not.toBeInTheDocument()
+    expect(screen.queryByText('OPEN')).not.toBeInTheDocument()
+
+    const unknownBtn = screen.getByRole('button', { name: 'ollama circuit breaker state unknown' })
+    await user.hover(unknownBtn)
+    expect(
+      (await screen.findAllByText('No recent request logs recorded a circuit breaker state for this provider.')).length,
+    ).toBeGreaterThan(0)
   })
 
   it('Teams filters table and opens slide-over drawer with API key creation and policy tab', async () => {
@@ -326,5 +417,23 @@ describe('Stage 3 Admin Pages', () => {
     expect(await screen.findByText('Request Execution Path')).toBeInTheDocument()
     expect(screen.getAllByText('gemini → groq').length).toBeGreaterThan(0)
     expect(screen.getByText('exp-canary · variant-b')).toBeInTheDocument()
+  })
+
+  it('Logs detail drawer opens via keyboard Enter and Space on interactive row', async () => {
+    const user = userEvent.setup()
+    renderPage(<Logs />)
+
+    await screen.findByText('llama-3.3-70b-versatile')
+    const rowButton = screen.getByRole('button', { name: /llama-3\.3-70b-versatile/i })
+    expect(rowButton).toHaveAttribute('tabindex', '0')
+
+    rowButton.focus()
+    await user.keyboard('{Enter}')
+    expect(await screen.findByText('Request Execution Path')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    rowButton.focus()
+    await user.keyboard(' ')
+    expect(await screen.findByText('Request Execution Path')).toBeInTheDocument()
   })
 })

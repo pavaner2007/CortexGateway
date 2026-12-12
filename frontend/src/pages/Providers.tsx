@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Cpu, ShieldCheck, Sparkles, Zap } from 'lucide-react'
+import { Cpu, HelpCircle, ShieldCheck, Sparkles, Zap } from 'lucide-react'
 import AdminLayout from '../components/layout/AdminLayout'
 import Badge from '../components/ui/Badge'
 import { circuitVariant } from '../components/ui/badgeVariants'
 import Card, { CardHeader, CardTitle, CardDescription } from '../components/ui/Card'
+import { Tooltip } from '../components/ui/Tooltip'
 import LatencyChart from '../components/charts/LatencyChart'
 import ErrorState from '../components/common/ErrorState'
 import EmptyState from '../components/common/EmptyState'
@@ -35,7 +36,7 @@ function ProviderCard({
   avgLatencyMs: number | null
   p95LatencyMs: number | null
   successRate: string | null
-  circuitState: string
+  circuitState: string | null
 }) {
   const [hovered, setHovered] = useState(false)
 
@@ -67,13 +68,37 @@ function ProviderCard({
         </div>
 
         <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
-          <Badge variant={provider.available ? 'success' : 'error'} dot pulse={provider.available}>
-            {provider.available ? 'Enabled' : 'Disabled'}
-          </Badge>
-          <Badge variant={circuitVariant(circuitState)} mono>
-            <ShieldCheck className="w-3 h-3" aria-hidden="true" />
-            {circuitState}
-          </Badge>
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] uppercase tracking-wider text-fg-muted">Availability</span>
+            <Badge variant={provider.available ? 'success' : 'error'} dot pulse={provider.available}>
+              {provider.available ? 'Enabled' : 'Disabled'}
+            </Badge>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] uppercase tracking-wider text-fg-muted">Circuit</span>
+            {circuitState ? (
+              <Badge variant={circuitVariant(circuitState)} mono>
+                <ShieldCheck className="w-3 h-3" aria-hidden="true" />
+                {circuitState}
+              </Badge>
+            ) : (
+              <Tooltip
+                content="No recent request logs recorded a circuit breaker state for this provider."
+                side="left"
+              >
+                <button
+                  type="button"
+                  aria-label={`${provider.name} circuit breaker state unknown`}
+                  className="inline-flex items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/80"
+                >
+                  <Badge variant="neutral" mono>
+                    <HelpCircle className="w-3 h-3" aria-hidden="true" />
+                    Unknown
+                  </Badge>
+                </button>
+              </Tooltip>
+            )}
+          </div>
         </div>
       </div>
 
@@ -153,7 +178,7 @@ export default function Providers() {
     }
   }
 
-  // Derive most recent observed circuit breaker state from logs, falling back to availability
+  // Derive most recent observed circuit breaker state from logs; null if none observed
   const recentCbState: Record<string, string> = {}
   for (const log of recentLogsQuery.data?.data ?? []) {
     if (log.provider && log.circuit_breaker_state && !recentCbState[log.provider]) {
@@ -184,7 +209,7 @@ export default function Providers() {
             const reqCount = lat?.request_count ?? 0
             const successRate =
               reqCount > 0 ? (((reqCount - errCount) / reqCount) * 100).toFixed(1) : null
-            const cbState = recentCbState[p.name] ?? (p.available ? 'CLOSED' : 'OPEN')
+            const cbState = recentCbState[p.name] ?? null
 
             return (
               <ProviderCard

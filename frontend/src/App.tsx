@@ -27,7 +27,12 @@ function AppShell() {
   return (
     <MotionConfig reducedMotion="user">
       <TooltipProvider>
-        <BrowserRouter>
+        <BrowserRouter
+          future={{
+            v7_startTransition: true,
+            v7_relativeSplatPath: true,
+          }}
+        >
           <AuthProvider>
             <AppRouter />
             <Toaster

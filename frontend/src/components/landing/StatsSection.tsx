@@ -1,18 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { MotionConfigContext, motion, useInView, useReducedMotion } from 'framer-motion'
-
-interface StatItem {
-  value: number
-  label: string
-  detail: string
-}
-
-const STATS: StatItem[] = [
-  { value: 3, label: 'LLM Providers', detail: 'Ollama (local), Gemini, Groq' },
-  { value: 6, label: 'Routing Modes', detail: 'auto, latency, cost, reliability, capability, manual' },
-  { value: 7, label: 'Pipeline Layers', detail: 'Auth through normalized observability' },
-  { value: 511, label: 'Automated Tests', detail: 'Verified across Phases 1–10' },
-]
+import { LANDING_STATS as STATS } from '../../constants/landingStats'
 
 function AnimatedCounter({ target }: { target: number }) {
   const ref = useRef<HTMLSpanElement>(null)

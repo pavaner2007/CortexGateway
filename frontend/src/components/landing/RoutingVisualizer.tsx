@@ -295,7 +295,7 @@ export function RoutingVisualizer() {
           <p className="text-[11px] font-mono text-fg-muted truncate mt-0.5">{current.subtitle}</p>
         </div>
 
-        <div className="flex items-center gap-1.5 flex-shrink-0" role="group" aria-label="Simulation steps">
+        <div className="flex items-center gap-0.5 flex-shrink-0" role="group" aria-label="Simulation steps">
           {SIM_STEPS.map(s => (
             <button
               key={s.id}
@@ -306,13 +306,18 @@ export function RoutingVisualizer() {
               }}
               aria-label={`Simulation step ${s.id + 1}`}
               aria-pressed={step === s.id}
-              className={cn(
-                'h-2 rounded-full transition-all duration-200',
-                step === s.id
-                  ? 'w-6 bg-brand-500'
-                  : 'w-2 bg-[var(--border-strong)] hover:bg-brand-400/60',
-              )}
-            />
+              className="group min-w-6 min-h-6 p-1 inline-flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/80"
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'block h-2 rounded-full transition-all duration-200',
+                  step === s.id
+                    ? 'w-6 bg-brand-500'
+                    : 'w-2 bg-[var(--border-strong)] group-hover:bg-brand-400/60',
+                )}
+              />
+            </button>
           ))}
         </div>
       </div>

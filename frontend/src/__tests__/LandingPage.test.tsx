@@ -10,7 +10,7 @@ function renderLanding() {
   return render(
     <ThemeProvider>
       <MotionConfig reducedMotion="always">
-        <MemoryRouter>
+        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Landing />
         </MemoryRouter>
       </MotionConfig>

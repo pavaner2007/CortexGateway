@@ -35,7 +35,10 @@ function renderWithProviders(ui: ReactNode, initialPath = '/dashboard') {
       <ThemeProvider>
         <MotionConfig reducedMotion="always">
           <TooltipProvider>
-            <MemoryRouter initialEntries={[initialPath]}>
+            <MemoryRouter
+              initialEntries={[initialPath]}
+              future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+            >
               <AuthProvider>{ui}</AuthProvider>
             </MemoryRouter>
           </TooltipProvider>
