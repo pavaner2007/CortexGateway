@@ -4,6 +4,7 @@ import {
   Cpu,
   LayoutDashboard,
   ScrollText,
+  Sparkles,
   Users,
   Wallet,
   type LucideIcon,
@@ -59,6 +60,13 @@ export const ADMIN_NAV_ITEMS: NavItemConfig[] = [
     icon: ScrollText,
     description: 'Filterable request logs and execution trace details',
     shortcut: 'G L',
+  },
+  {
+    label: 'Playground',
+    to: '/playground',
+    icon: Sparkles,
+    description: 'Send live test prompts and inspect gateway telemetry',
+    shortcut: 'G X',
   },
 ]
 

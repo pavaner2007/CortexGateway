@@ -13,6 +13,7 @@ const TeamDetail = lazy(() => import('../pages/TeamDetail'))
 const Budgets = lazy(() => import('../pages/Budgets'))
 const Analytics = lazy(() => import('../pages/Analytics'))
 const Logs = lazy(() => import('../pages/Logs'))
+const Playground = lazy(() => import('../pages/Playground'))
 
 function RouteFallback() {
   return (
@@ -97,6 +98,16 @@ export default function AppRouter() {
             <ProtectedRoute>
               <ErrorBoundary>
                 <Logs />
+              </ErrorBoundary>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/playground"
+          element={
+            <ProtectedRoute>
+              <ErrorBoundary>
+                <Playground />
               </ErrorBoundary>
             </ProtectedRoute>
           }

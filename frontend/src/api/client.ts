@@ -66,11 +66,19 @@ interface RequestOptions {
   token?: string
   /** If true, do NOT attach Authorization header */
   unauthenticated?: boolean
+  /** Custom timeout in milliseconds (defaults to 15000ms) */
+  timeoutMs?: number
 }
 
 export async function apiRequest<T>(
   path: string,
-  { method = 'GET', body, token, unauthenticated = false }: RequestOptions = {},
+  {
+    method = 'GET',
+    body,
+    token,
+    unauthenticated = false,
+    timeoutMs = 15_000,
+  }: RequestOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -87,7 +95,7 @@ export async function apiRequest<T>(
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.timeout(timeoutMs),
   })
 
   if (res.status === 401) {
