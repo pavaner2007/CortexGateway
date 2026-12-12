@@ -12,7 +12,7 @@ import Drawer from '../components/ui/Drawer'
 import { Select } from '../components/ui/Input'
 import ErrorState from '../components/common/ErrorState'
 import Spinner from '../components/common/Spinner'
-import RequestFlow from '../components/logs/RequestFlow'
+import RequestFlow from '../components/telemetry/RequestFlow'
 import { useRequests } from '../hooks/useAnalytics'
 import type { RequestLogItem } from '../types/analytics'
 
