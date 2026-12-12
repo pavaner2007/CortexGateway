@@ -128,3 +128,14 @@ export async function getTimeseries(
 export async function getProviders(): Promise<ProviderListResponse> {
   return apiRequest<ProviderListResponse>('/api/v1/providers', { unauthenticated: true })
 }
+
+export interface ProviderModelsResponse {
+  provider: string
+  models: string[]
+}
+
+export async function getProviderModels(provider: string): Promise<ProviderModelsResponse> {
+  return apiRequest<ProviderModelsResponse>(`/api/v1/providers/${provider}/models`, {
+    unauthenticated: true,
+  })
+}

@@ -27,6 +27,12 @@ export interface RequestLogItem {
   budget_action: string | null
   error_code: string | null
   trace_id: string | null
+  cache_hit?: boolean | null
+  experiment_id?: string | null
+  experiment_version?: number | null
+  experiment_arm?: string | null
+  guardrails_triggered?: string | null
+  guardrail_action?: string | null
   created_at: string
 }
 

@@ -252,7 +252,6 @@ export default function AdminLayout({ title, subtitle, children, action }: Props
         />
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          {action && <div className="sm:hidden mb-4">{action}</div>}
           <PageTransition>{children}</PageTransition>
         </main>
       </div>

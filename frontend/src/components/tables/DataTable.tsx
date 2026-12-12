@@ -11,7 +11,7 @@ import EmptyState from '../ui/EmptyState'
 
 interface Column<T> {
   key: string
-  label: string
+  label: ReactNode
   render?: (row: T) => ReactNode
   className?: string
 }

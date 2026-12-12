@@ -60,7 +60,7 @@ async function parseError(res: Response): Promise<ApiRequestError> {
 }
 
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   /** If true, uses this token instead of reading from sessionStorage */
   token?: string

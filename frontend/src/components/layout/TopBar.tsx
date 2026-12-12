@@ -72,7 +72,7 @@ export function TopBar({
   }
 
   return (
-    <header className="sticky top-0 z-20 flex-shrink-0 flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 py-3.5 border-b border-[var(--border-subtle)] glass-panel">
+    <header className="sticky top-0 z-20 flex-shrink-0 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-3.5 border-b border-[var(--border-subtle)] glass-panel">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
@@ -93,8 +93,8 @@ export function TopBar({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-        {action && <div className="hidden sm:block">{action}</div>}
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3 flex-shrink-0">
+        {action && <div>{action}</div>}
 
         <button
           type="button"

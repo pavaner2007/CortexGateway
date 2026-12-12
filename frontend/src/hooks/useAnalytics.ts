@@ -39,19 +39,21 @@ export function useTimeseries(params: TimeseriesParams, refetchInterval?: number
   })
 }
 
-export function useCosts(params: CostsParams) {
+export function useCosts(params: CostsParams, refetchInterval?: number) {
   return useQuery({
     queryKey: analyticsKeys.costs(params),
     queryFn: () => getCosts(params),
     staleTime: 60_000,
+    refetchInterval,
   })
 }
 
-export function useLatency(params: LatencyParams) {
+export function useLatency(params: LatencyParams, refetchInterval?: number) {
   return useQuery({
     queryKey: analyticsKeys.latency(params),
     queryFn: () => getLatency(params),
     staleTime: 60_000,
+    refetchInterval,
   })
 }
 

@@ -1,3 +1,5 @@
+import { cn } from '../../lib/cn'
+
 interface BudgetBarProps {
   used: number
   limit: number
@@ -27,24 +29,30 @@ export default function BudgetBar({ used, limit, percentage, policy, label }: Bu
   return (
     <div className="space-y-1.5">
       {label && (
-        <div className="flex justify-between items-center">
-          <span className="text-xs text-slate-400">{label}</span>
-          <span className={`text-xs font-medium ${statusColor}`}>
+        <div className="flex justify-between items-center gap-2">
+          <span className="text-xs text-fg-secondary truncate">{label}</span>
+          <span className={cn('text-xs font-medium font-mono tabular-nums flex-shrink-0', statusColor)}>
             {statusLabel} · {clampedPct.toFixed(1)}%
           </span>
         </div>
       )}
-      <div className="h-2 bg-white/5 rounded-full overflow-hidden" role="progressbar" aria-valuenow={clampedPct} aria-valuemin={0} aria-valuemax={100}>
+      <div
+        className="h-2 bg-[var(--bg-glass)] border border-[var(--border-subtle)] rounded-full overflow-hidden"
+        role="progressbar"
+        aria-valuenow={clampedPct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
         <div
-          className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+          className={cn('h-full rounded-full transition-all duration-500', barColor)}
           style={{ width: `${clampedPct}%` }}
         />
       </div>
-      <div className="flex justify-between text-[11px] text-slate-600">
+      <div className="flex justify-between text-[11px] font-mono text-fg-muted">
         <span>Used: ${used.toFixed(4)}</span>
         <span>Limit: ${limit.toFixed(2)}</span>
       </div>
-      <div className="text-[11px] text-slate-600">Policy: {policy}</div>
+      <div className="text-[11px] text-fg-muted">Policy: {policy}</div>
     </div>
   )
 }
