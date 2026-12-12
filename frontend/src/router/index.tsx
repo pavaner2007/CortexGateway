@@ -4,6 +4,7 @@ import ProtectedRoute from '../auth/ProtectedRoute'
 import ErrorBoundary from '../components/common/ErrorBoundary'
 import Spinner from '../components/common/Spinner'
 
+const Landing = lazy(() => import('../pages/Landing'))
 const Login = lazy(() => import('../pages/Login'))
 const Dashboard = lazy(() => import('../pages/Dashboard'))
 const Providers = lazy(() => import('../pages/Providers'))
@@ -26,6 +27,7 @@ export default function AppRouter() {
     <Suspense fallback={<RouteFallback />}>
       <Routes>
         {/* Public */}
+        <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
 
         {/* Protected admin routes */}
@@ -100,9 +102,8 @@ export default function AppRouter() {
           }
         />
 
-        {/* Redirects */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>
   )

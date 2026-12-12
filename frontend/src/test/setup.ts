@@ -32,6 +32,43 @@ if (!globalThis.ResizeObserver) {
   }
 }
 
+// Polyfill IntersectionObserver for jsdom (framer-motion whileInView / useInView)
+if (!globalThis.IntersectionObserver) {
+  globalThis.IntersectionObserver = class IntersectionObserver {
+    readonly root = null
+    readonly rootMargin = ''
+    readonly thresholds: ReadonlyArray<number> = []
+    private active = true
+    constructor(private callback: IntersectionObserverCallback) {}
+    observe(target: Element) {
+      queueMicrotask(() => {
+        if (!this.active) return
+        this.callback(
+          [
+            {
+              isIntersecting: true,
+              target,
+              boundingClientRect: target.getBoundingClientRect(),
+              intersectionRatio: 1,
+              intersectionRect: target.getBoundingClientRect(),
+              rootBounds: null,
+              time: Date.now(),
+            },
+          ],
+          this,
+        )
+      })
+    }
+    unobserve() {}
+    disconnect() {
+      this.active = false
+    }
+    takeRecords(): IntersectionObserverEntry[] {
+      return []
+    }
+  }
+}
+
 // Polyfill Element.scrollIntoView for cmdk
 if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = vi.fn()
